@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 
-def _amount(value: str | int | float | Decimal) -> Decimal:
+def _amount(value: str | float | Decimal) -> Decimal:
     return Decimal(str(value))
 
 
@@ -32,7 +32,7 @@ def summarize_by_service(response: dict[str, Any]) -> list[dict[str, str]]:
 
 def total_cost(response: dict[str, Any]) -> tuple[Decimal, str]:
     """Return the total unblended cost and currency unit."""
-    total = Decimal("0")
+    total = Decimal(0)
     unit = "USD"
     for result in response.get("ResultsByTime", []):
         metric = result.get("Total", {}).get("UnblendedCost", {})
@@ -45,7 +45,7 @@ def budget_status(spend: Decimal, budget: Decimal) -> dict[str, str | bool]:
     """Evaluate spend against a configured budget without rounding inputs."""
     if budget <= 0:
         raise ValueError("Budget must be greater than zero")
-    percent = (spend / budget) * Decimal("100")
+    percent = (spend / budget) * Decimal(100)
     return {
         "spend": str(spend),
         "budget": str(budget),
