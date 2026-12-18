@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+
+from botocore.exceptions import BotoCoreError
 from decimal import Decimal, InvalidOperation
 
 from aws_cost_optimizer.client import get_service_costs, get_total_cost, resolve_period
@@ -56,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, InvalidOperation) as exc:
         print(f"Input error: {exc}", file=sys.stderr)
         return 2
-    except Exception as exc:  # boto3 surfaces service, credential, and network errors here
+    except BotoCoreError as exc:  # boto3 surfaces service, credential, and network errors here
         print(f"AWS Cost Explorer request failed: {exc}", file=sys.stderr)
         return 1
 
