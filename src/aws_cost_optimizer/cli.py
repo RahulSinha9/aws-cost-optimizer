@@ -7,7 +7,7 @@ import json
 import sys
 from decimal import Decimal, InvalidOperation
 
-from aws_cost_optimizer.client import default_period, get_service_costs, get_total_cost
+from aws_cost_optimizer.client import get_service_costs, get_total_cost, resolve_period
 from aws_cost_optimizer.reports import budget_status, summarize_by_service, total_cost, write_csv
 
 
@@ -29,11 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        default_start, default_end = default_period(args.days)
-        start = args.start or default_start
-        end = args.end or default_end
-        if start >= end:
-            raise ValueError("start date must be earlier than end date")
+        start, end = resolve_period(args.start, args.end, args.days)
         service_response = get_service_costs(start, end, args.region)
         total_response = get_total_cost(start, end, args.region)
         rows = summarize_by_service(service_response)
