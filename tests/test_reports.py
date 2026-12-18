@@ -30,15 +30,15 @@ def test_total_cost(sample_response):
 
 
 def test_budget_threshold_exceeded():
-    result = budget_status(Decimal("110"), Decimal("100"))
+    result = budget_status(Decimal(110), Decimal(100))
     assert result["exceeded"] is True
     assert result["percent"] == "110.00"
 
 
 def test_budget_threshold_not_exceeded():
-    assert budget_status(Decimal("80"), Decimal("100"))["exceeded"] is False
+    assert budget_status(Decimal(80), Decimal("100"))["exceeded"] is False
 
 
 def test_budget_must_be_positive():
     with pytest.raises(ValueError):
-        budget_status(Decimal("10"), Decimal("0"))
+        budget_status(Decimal(10), Decimal(0))
