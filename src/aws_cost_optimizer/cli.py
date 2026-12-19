@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from decimal import Decimal, InvalidOperation
 
 from botocore.exceptions import BotoCoreError
-from decimal import Decimal, InvalidOperation
 
 from aws_cost_optimizer.client import get_service_costs, get_total_cost, resolve_period
 from aws_cost_optimizer.reports import budget_status, summarize_by_service, total_cost, write_csv
@@ -24,7 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--region", help="AWS SDK region for the Cost Explorer endpoint.")
     parser.add_argument("--budget", help="Optional budget threshold in the report currency.")
     parser.add_argument("--csv", dest="csv_path", help="Optional path for service CSV output.")
-    parser.add_argument("--json", dest="json_path", help="Optional path for raw JSON response.")
+    parser.add_argument("--json", dest="json_path", help="Optional path for raw JSON output.")
     return parser
 
 
