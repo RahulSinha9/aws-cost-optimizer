@@ -36,7 +36,7 @@ def test_budget_threshold_exceeded():
 
 
 def test_budget_threshold_not_exceeded():
-    assert budget_status(Decimal(80), Decimal("100"))["exceeded"] is False
+    assert budget_status(Decimal(80), Decimal(100))["exceeded"] is False
 
 
 def test_budget_must_be_positive():
