@@ -47,13 +47,13 @@ def test_budget_must_be_positive():
 @pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
 def test_budget_rejects_non_finite_spend(value):
     with pytest.raises(ValueError, match="finite"):
-        budget_status(Decimal(value), Decimal("100"))
+        budget_status(Decimal(value), Decimal(100))
 
 
 @pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
 def test_budget_rejects_non_finite_budget(value):
     with pytest.raises(ValueError, match="finite"):
-        budget_status(Decimal("10"), Decimal(value))
+        budget_status(Decimal(10), Decimal(value))
 
 
 @pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
