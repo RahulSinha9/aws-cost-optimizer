@@ -42,3 +42,29 @@ def test_budget_threshold_not_exceeded():
 def test_budget_must_be_positive():
     with pytest.raises(ValueError):
         budget_status(Decimal(10), Decimal(0))
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
+def test_budget_rejects_non_finite_spend(value):
+    with pytest.raises(ValueError, match="finite"):
+        budget_status(Decimal(value), Decimal("100"))
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
+def test_budget_rejects_non_finite_budget(value):
+    with pytest.raises(ValueError, match="finite"):
+        budget_status(Decimal("10"), Decimal(value))
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
+def test_service_cost_parser_rejects_non_finite_amount(value):
+    response = {
+        "ResultsByTime": [{
+            "Groups": [{
+                "Keys": ["Amazon EC2"],
+                "Metrics": {"UnblendedCost": {"Amount": value, "Unit": "USD"}},
+            }]
+        }]
+    }
+    with pytest.raises(ValueError, match="finite"):
+        summarize_by_service(response)
