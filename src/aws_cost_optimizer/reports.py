@@ -9,7 +9,11 @@ from typing import Any
 
 
 def _amount(value: str | float | Decimal) -> Decimal:
-    return Decimal(str(value))
+    """Parse a cost value and reject non-finite numbers from malformed responses."""
+    amount = Decimal(str(value))
+    if not amount.is_finite():
+        raise ValueError("Cost amounts must be finite numbers")
+    return amount
 
 
 def summarize_by_service(response: dict[str, Any]) -> list[dict[str, str]]:
@@ -43,6 +47,8 @@ def total_cost(response: dict[str, Any]) -> tuple[Decimal, str]:
 
 def budget_status(spend: Decimal, budget: Decimal) -> dict[str, str | bool]:
     """Evaluate spend against a configured budget without rounding inputs."""
+    if not spend.is_finite() or not budget.is_finite():
+        raise ValueError("Spend and budget must be finite numbers")
     if budget <= 0:
         raise ValueError("Budget must be greater than zero")
     percent = (spend / budget) * Decimal(100)
