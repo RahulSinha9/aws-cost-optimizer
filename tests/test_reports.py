@@ -68,3 +68,25 @@ def test_service_cost_parser_rejects_non_finite_amount(value):
     }
     with pytest.raises(ValueError, match="finite"):
         summarize_by_service(response)
+
+
+def test_total_cost_rejects_mixed_currency_units():
+    response = {
+        "ResultsByTime": [
+            {"Total": {"UnblendedCost": {"Amount": "10", "Unit": "USD"}}},
+            {"Total": {"UnblendedCost": {"Amount": "5", "Unit": "EUR"}}},
+        ]
+    }
+    with pytest.raises(ValueError, match="different currency units"):
+        total_cost(response)
+
+
+def test_total_cost_rejects_mixed_currency_even_when_first_amount_is_zero():
+    response = {
+        "ResultsByTime": [
+            {"Total": {"UnblendedCost": {"Amount": "0", "Unit": "USD"}}},
+            {"Total": {"UnblendedCost": {"Amount": "5", "Unit": "EUR"}}},
+        ]
+    }
+    with pytest.raises(ValueError, match="different currency units"):
+        total_cost(response)
