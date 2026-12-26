@@ -40,8 +40,13 @@ def total_cost(response: dict[str, Any]) -> tuple[Decimal, str]:
     unit = "USD"
     for result in response.get("ResultsByTime", []):
         metric = result.get("Total", {}).get("UnblendedCost", {})
+        amount_unit = metric.get("Unit", unit)
+        if amount_unit != unit and total != 0:
+            raise ValueError(
+                f"Cannot aggregate costs with different currency units: {unit} and {amount_unit}"
+            )
+        unit = amount_unit
         total += _amount(metric.get("Amount", "0"))
-        unit = metric.get("Unit", unit)
     return total, unit
 
 
