@@ -37,17 +37,17 @@ def summarize_by_service(response: dict[str, Any]) -> list[dict[str, str]]:
 def total_cost(response: dict[str, Any]) -> tuple[Decimal, str]:
     """Return the total unblended cost and currency unit."""
     total = Decimal(0)
-    unit = "USD"
+    unit: str | None = None
     for result in response.get("ResultsByTime", []):
         metric = result.get("Total", {}).get("UnblendedCost", {})
-        amount_unit = metric.get("Unit", unit)
-        if amount_unit != unit and total != 0:
+        amount_unit = metric.get("Unit", "USD")
+        if unit is not None and amount_unit != unit:
             raise ValueError(
                 f"Cannot aggregate costs with different currency units: {unit} and {amount_unit}"
             )
         unit = amount_unit
         total += _amount(metric.get("Amount", "0"))
-    return total, unit
+    return total, unit or "USD"
 
 
 def budget_status(spend: Decimal, budget: Decimal) -> dict[str, str | bool]:
